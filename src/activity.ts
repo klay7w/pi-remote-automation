@@ -15,8 +15,9 @@ export const displayText = (value: string) => singleLine(value).replace(/(?:\b[\
 export const activityName = (a: Activity) => displayText(a.label ?? `${a.source[0].toUpperCase()}${a.source.slice(1)} ${a.id.replace(/^pra_/, '').slice(0, 8)}`);
 const needsAttention = (a: Activity) => a.errors > 0 || ['unknown', 'failed'].includes(a.state.toLowerCase()) || a.followUp === 'Submission failed';
 export function activityRows(sources: Activity[]) {
-  const rank = (a: Activity) => needsAttention(a) ? 0 : a.unread ? 1 : 2;
-  return sources.filter(a => a.active || a.unread).sort((a, b) => rank(a) - rank(b));
+  return sources.filter(a => a.active || a.unread).sort((a, b) =>
+    Number(a.state.toLowerCase() === 'cancelled') - Number(b.state.toLowerCase() === 'cancelled') ||
+    (b.lastChange ?? b.observedSince) - (a.lastChange ?? a.observedSince));
 }
 export function activityWidget(sources: Activity[], paused: boolean, theme: Theme, attention = false, location = 'ssh') {
   const rows = activityRows(sources);
